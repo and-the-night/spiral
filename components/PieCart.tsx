@@ -7,7 +7,7 @@ type ChartComponentProps = {
     drink: Drink | null;
 };
 
-const ML = {
+const ML: { [key: string]: number } = {
     tsp: 5,
     tbsp: 15,
     oz: 30,
@@ -15,9 +15,14 @@ const ML = {
     cups: 240,
     dash: 0.5,
     dashes: 0.5,
+    shot: 44,
+    shots: 44,
+    part: 1,
+    parts: 1,
+    cl: 10
 }
 
-const COLORS = [
+const COLORS: string[] = [
     '#8abab5',
     '#b536d6',
     '#3d96e8',
@@ -52,12 +57,18 @@ const ChartComponent: React.FC<ChartComponentProps> = ({ drink }) => {
 
         for (const [key, value] of Object.entries(drink)) {
             if (key.startsWith('strIngredient') && value) newLabels.push(value as string);
-            if (key.startsWith('strMeasure') && value) {
-                const measure: string[] = (value as string).trim().split(' ');
-                const unit: string = measure.pop() as string;
-                const quantity: number = measure.reduce((acc, curr) => acc + eval(curr), 0);
-                const mlValue: number = quantity * ML[unit as keyof typeof ML] || 0;
-                newMeasures.push(mlValue);
+
+            try {
+                if (key.startsWith('strMeasure') && value) {
+                    const measure: string[] = (value as string).trim().split(' ');
+                    const unit: string = measure.pop() as string;
+                    const quantity: number = measure.reduce((acc, curr) => acc + eval(curr), 0);
+                    const mlValue: number = quantity * ML[unit as keyof typeof ML] || 0;
+                    newMeasures.push(mlValue);
+                    newTextMeasures.push(value as string);
+                }
+            } catch (error) {
+                newMeasures.push(0);
                 newTextMeasures.push(value as string);
             }
         }
@@ -66,7 +77,7 @@ const ChartComponent: React.FC<ChartComponentProps> = ({ drink }) => {
         setMeasures(newMeasures);
         setTextMeasures(newTextMeasures);
 
-        const tempColors = [...COLORS];
+        const tempColors: string[] = [...COLORS];
 
         newLabels.forEach(() => {
             const randomNum: number = Math.floor(Math.random() * tempColors.length);
@@ -78,12 +89,12 @@ const ChartComponent: React.FC<ChartComponentProps> = ({ drink }) => {
     }, [drink]); 
 
     useEffect(() => {
-        const canvas = canvasRef.current;
-        if (!canvas) return; 
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return; 
+        const canvas: HTMLCanvasElement | null = canvasRef.current;
+        if (!canvas) return;
+        const ctx: CanvasRenderingContext2D | null = canvas.getContext('2d');
+        if (!ctx) return;
 
-        const pieChart = new Chart(ctx, {
+        const pieChart: Chart = new Chart(ctx, {
             type: 'pie',
             data: {
                 labels: labels,

@@ -22,6 +22,10 @@ export default function Home() {
     setInputText(query);
   }
 
+  const slugName = (name: string) => {
+    return name.toLowerCase().replace(/\s+/g, '-');
+  }
+
   return (
     <div className="relative w-full">
       <Header>Thirsty</Header>
@@ -38,7 +42,7 @@ export default function Home() {
         <div className="results-wrapper w-full overflow-y-auto">
           {searchResults && typeof searchResults !== 'string' && Array.isArray(searchResults.drinks) ? (
             searchResults.drinks.map((drink: Drink) => (
-              <Link href={`/${drink.idDrink}`} className="ml-auto">
+              <Link href={`/${slugName(drink.strDrink)}`} className="ml-auto">
                 <div key={drink.idDrink} className="flex flex-row align-center border-b-1 border-gray-200 items-center justify-between hover:bg-gray-100">
                   <div className="flex flex-row align-center items-center">
                     <img src={drink.strDrinkThumb} alt={drink.strDrink} className="w-[40px] m-[10px] mr-[15px] object-cover rounded-full" />
